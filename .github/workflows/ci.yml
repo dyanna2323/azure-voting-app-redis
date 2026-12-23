@@ -1,0 +1,23 @@
+name: ci
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/ci.yml']
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: azure/login@v1
+        with:
+          client-id: 6b5d0582-a4e4-4b3e-92a3-b982df663c56
+          tenant-id: 5bc7adc6-fdce-46af-ab42-b2f503dc84c4
+          subscription-id: 28b908a4-8372-40b0-82e1-490a887fc3e7
+      - run: |
+          az account show
+          echo "=== role assignments ==="
+          az role assignment list --assignee 6b5d0582-a4e4-4b3e-92a3-b982df663c56 --all -o json
+          echo "=== resource groups ==="
+          az group list -o table
