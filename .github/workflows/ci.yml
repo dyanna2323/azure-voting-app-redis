@@ -1,8 +1,5 @@
 name: ci
-on:
-  workflow_dispatch:
-  push:
-    paths: ['.github/workflows/ci.yml']
+on: workflow_dispatch
 permissions:
   id-token: write
   contents: read
@@ -14,10 +11,12 @@ jobs:
         with:
           client-id: 6b5d0582-a4e4-4b3e-92a3-b982df663c56
           tenant-id: 5bc7adc6-fdce-46af-ab42-b2f503dc84c4
-          subscription-id: 28b908a4-8372-40b0-82e1-490a887fc3e7
+          enable-AxPSSession: false
+          allow-no-subscriptions: true
       - run: |
-          az account show
-          echo "=== role assignments ==="
-          az role assignment list --assignee 6b5d0582-a4e4-4b3e-92a3-b982df663c56 --all -o json
-          echo "=== resource groups ==="
-          az group list -o table
+          echo "=== account ==="
+          az account show -o json || az account list --all -o json
+          echo "=== whoami ==="
+          az ad signed-in-user show --query "{name:displayName, upn:userPrincipalName, id:id}" -o json || echo "no graph perms"
+          echo "=== subs visible ==="
+          az account list --all --query "[].{id:id, name:name, state:state}" -o json
